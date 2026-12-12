@@ -119,7 +119,7 @@ def make_material_outward(source_name, target_doc=None):
 				},
 			},
 			"Material Inward Item": {
-				"doctype": "Material Inward Item",
+				"doctype": "Material Outword Item",
 				"field_map": {
 					"item": "item",
 					"item_name": "item_name",

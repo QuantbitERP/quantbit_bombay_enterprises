@@ -39,12 +39,6 @@ frappe.ui.form.on("Material Outward", {
 	},
 
 	party_type: function(frm) {
-		frm.set_value("against_document", "");
-		frm.set_value("party_receipt_no", "");
-		frm.clear_table("items");
-		frm.refresh_field("items");
-		calculate_total_quantity(frm);
-
 		if (frm.doc.party_type === "Customer") {
 			frm.set_value("supplier", "");
 			frm.set_value("supplier_name", "");
@@ -55,19 +49,15 @@ frappe.ui.form.on("Material Outward", {
 	},
 
 	customer: function(frm) {
-		frm.set_value("against_document", "");
-		frm.set_value("party_receipt_no", "");
-		frm.clear_table("items");
-		frm.refresh_field("items");
-		calculate_total_quantity(frm);
+		if (!frm.doc.customer) {
+			frm.set_value("customer_name", "");
+		}
 	},
 
 	supplier: function(frm) {
-		frm.set_value("against_document", "");
-		frm.set_value("party_receipt_no", "");
-		frm.clear_table("items");
-		frm.refresh_field("items");
-		calculate_total_quantity(frm);
+		if (!frm.doc.supplier) {
+			frm.set_value("supplier_name", "");
+		}
 	},
 
 	against_document: function(frm) {
@@ -108,6 +98,7 @@ frappe.ui.form.on("Material Outward", {
 						row.description = item.description;
 						row.uom = item.uom;
 						row.quantity = item.quantity;
+						row.part_number = item.part_number;
 						row.inward_item = item.inward_item;
 					});
 					frm.refresh_field("items");
@@ -118,7 +109,7 @@ frappe.ui.form.on("Material Outward", {
 	}
 });
 
-frappe.ui.form.on("Material Inward Item", {
+frappe.ui.form.on("Material Outword Item", {
 	item: function(frm, cdt, cdn) {
 		let row = locals[cdt][cdn];
 		if (row.item) {

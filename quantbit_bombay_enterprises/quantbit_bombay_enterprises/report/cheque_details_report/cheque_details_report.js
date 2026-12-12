@@ -33,6 +33,13 @@ frappe.query_reports["Cheque Details Report"] = {
 		},
 
 		{
+			fieldname: "bank_condition",
+			label: __("Bank Condition"),
+			fieldtype: "Select",
+			options: "Equal To\nNot Equal To",
+			default: "Equal To",
+		},
+		{
 			// the company bank account (is_company_account = 1) where cheques are deposited
 			fieldname: "bank_account",
 			label: __("Bank Name"),
