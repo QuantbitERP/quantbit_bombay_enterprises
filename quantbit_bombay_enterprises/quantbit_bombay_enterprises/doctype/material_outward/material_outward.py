@@ -4,7 +4,9 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.model.mapper import get_mapped_doc
 from frappe.utils import flt
+from quantbit_bombay_enterprises.public.python.issue import get_party_contact_details
 
 
 class MaterialOutward(Document):
@@ -85,6 +87,16 @@ def get_inward_details(inward_name):
 			"inward_item": item.name
 		})
 
+	contact_person = doc.get("customer_contact_person") or ""
+	contact_no = doc.get("contact_no") or ""
+	party = doc.customer if doc.party_type == "Customer" else doc.supplier
+	if party and (not contact_person or not contact_no):
+		details = get_party_contact_details(doc.party_type or "Customer", party)
+		if not contact_person:
+			contact_person = details["contact_person"]
+		if not contact_no:
+			contact_no = details["contact_no"]
+
 	return {
 		"company": doc.company,
 		"party_type": doc.party_type,
@@ -93,5 +105,68 @@ def get_inward_details(inward_name):
 		"supplier": doc.supplier,
 		"supplier_name": doc.supplier_name,
 		"party_receipt_no": doc.party_receipt_no,
+		"customer_contact_person": contact_person,
+		"contact_no": contact_no,
 		"items": items
 	}
+
+
+@frappe.whitelist()
+def make_material_inward(source_name, target_doc=None):
+	"""Map a Material Outward document and its items into a new Material Inward document."""
+	def set_missing_values(source, target):
+		target.posting_date = frappe.utils.today()
+		if not target.remarks:
+			target.remarks = source.remarks or _("Created from Material Outward {0}").format(source.name)
+
+		target.customer_contact_person = source.get("customer_contact_person") or ""
+		target.contact_no = source.get("contact_no") or ""
+		party = source.customer if source.party_type == "Customer" else source.supplier
+		if party and (not target.customer_contact_person or not target.contact_no):
+			details = get_party_contact_details(source.party_type or "Customer", party)
+			if not target.customer_contact_person:
+				target.customer_contact_person = details["contact_person"]
+			if not target.contact_no:
+				target.contact_no = details["contact_no"]
+
+		total_qty = 0.0
+		for item in target.items:
+			total_qty += flt(item.quantity)
+		target.total_quantity = total_qty
+
+	return get_mapped_doc(
+		"Material Outward",
+		source_name,
+		{
+			"Material Outward": {
+				"doctype": "Material Inward",
+				"field_map": {
+					"company": "company",
+					"party_type": "party_type",
+					"customer": "customer",
+					"customer_name": "customer_name",
+					"supplier": "supplier",
+					"supplier_name": "supplier_name",
+					"party_receipt_no": "party_receipt_no",
+					"custom_workstation": "custom_workstation",
+					"custom_issue_type": "custom_issue_type",
+					"custom_oem_no": "custom_oem_no",
+					"custom_serial_no": "custom_serial_no",
+					"remarks": "remarks",
+				},
+			},
+			"Material Outword Item": {
+				"doctype": "Material Inward Item",
+				"field_map": {
+					"item": "item",
+					"item_name": "item_name",
+					"description": "description",
+					"uom": "uom",
+					"quantity": "quantity",
+					"part_number": "part_number",
+				},
+			},
+		},
+		target_doc,
+		set_missing_values,
+	)

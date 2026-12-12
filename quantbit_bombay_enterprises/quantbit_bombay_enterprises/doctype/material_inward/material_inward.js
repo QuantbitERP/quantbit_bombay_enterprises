@@ -43,17 +43,30 @@ frappe.ui.form.on("Material Inward", {
 		if (frm.doc.party_type === "Customer") {
 			frm.set_value("supplier", "");
 			frm.set_value("supplier_name", "");
+			fetch_party_contact_details(frm, "Customer", frm.doc.customer);
 		} else if (frm.doc.party_type === "Supplier") {
 			frm.set_value("customer", "");
 			frm.set_value("customer_name", "");
-			frm.set_value("sales_order", "");
-			frm.set_value("sale_order_date", "");
+			fetch_party_contact_details(frm, "Supplier", frm.doc.supplier);
 		}
 	},
 
 	customer: function(frm) {
-		frm.set_value("sales_order", "");
-		frm.set_value("sale_order_date", "");
+		if (!frm.doc.customer) {
+			frm.set_value("customer_name", "");
+		}
+		if (frm.doc.party_type === "Customer") {
+			fetch_party_contact_details(frm, "Customer", frm.doc.customer);
+		}
+	},
+
+	supplier: function(frm) {
+		if (!frm.doc.supplier) {
+			frm.set_value("supplier_name", "");
+		}
+		if (frm.doc.party_type === "Supplier") {
+			fetch_party_contact_details(frm, "Supplier", frm.doc.supplier);
+		}
 	},
 
 	sales_order: function(frm) {
@@ -98,4 +111,27 @@ function calculate_total_quantity(frm) {
 		total += flt(row.quantity);
 	});
 	frm.set_value("total_quantity", total);
+}
+
+function fetch_party_contact_details(frm, party_type, party) {
+	if (!party) {
+		frm.set_value("customer_contact_person", "");
+		frm.set_value("contact_no", "");
+		return;
+	}
+
+	const party_field = party_type === "Customer" ? "customer" : "supplier";
+	frappe.call({
+		method: "quantbit_bombay_enterprises.public.python.issue.get_party_contact_details",
+		args: {
+			party_type: party_type,
+			party: party
+		},
+		callback: function(r) {
+			if (frm.doc.party_type !== party_type || frm.doc[party_field] !== party) return;
+			const data = r.message || {};
+			frm.set_value("customer_contact_person", data.contact_person || "");
+			frm.set_value("contact_no", data.contact_no || "");
+		}
+	});
 }
