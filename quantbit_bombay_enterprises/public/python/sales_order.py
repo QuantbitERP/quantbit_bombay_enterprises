@@ -3,6 +3,7 @@ from frappe import _
 from frappe.desk.query_report import run
 from frappe.model.mapper import get_mapped_doc
 from frappe.utils import flt
+from quantbit_bombay_enterprises.public.python.issue import get_party_contact_details
 
 
 def get_dashboard_data(data=None):
@@ -42,6 +43,12 @@ def make_material_inward(source_name, target_doc=None):
         target.issue = source.custom_issue
         if not target.remarks:
             target.remarks = source.get("custom_remark") or _("Created from Sales Order {0}").format(source.name)
+        if source.customer:
+            details = get_party_contact_details("Customer", source.customer)
+            if not target.get("customer_contact_person"):
+                target.customer_contact_person = details["contact_person"]
+            if not target.get("contact_no"):
+                target.contact_no = details["contact_no"]
 
         total_qty = 0.0
         for item in target.items:

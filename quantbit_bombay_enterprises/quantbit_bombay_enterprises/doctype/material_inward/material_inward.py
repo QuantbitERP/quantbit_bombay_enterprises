@@ -6,6 +6,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 from frappe.utils import flt
+from quantbit_bombay_enterprises.public.python.issue import get_party_contact_details
 
 
 class MaterialInward(Document):
@@ -21,33 +22,25 @@ class MaterialInward(Document):
 		if self.party_type == "Customer":
 			if not self.customer:
 				frappe.throw(_("Customer is mandatory when Party Type is Customer"))
-			if not self.customer_name:
-				self.customer_name = frappe.db.get_value("Customer", self.customer, "customer_name")
+			self.customer_name = frappe.db.get_value("Customer", self.customer, "customer_name")
 			self.supplier = None
 			self.supplier_name = None
 		elif self.party_type == "Supplier":
 			if not self.supplier:
 				frappe.throw(_("Supplier is mandatory when Party Type is Supplier"))
-			if not self.supplier_name:
-				self.supplier_name = frappe.db.get_value("Supplier", self.supplier, "supplier_name")
+			self.supplier_name = frappe.db.get_value("Supplier", self.supplier, "supplier_name")
 			self.customer = None
 			self.customer_name = None
-			self.sales_order = None
-			self.sale_order_date = None
 
 	def validate_sales_order(self):
 		if self.party_type == "Customer" and self.sales_order:
 			so = frappe.db.get_value(
 				"Sales Order",
 				self.sales_order,
-				["customer", "status", "transaction_date"],
+				["status", "transaction_date"],
 				as_dict=True
 			)
 			if so:
-				if so.customer != self.customer:
-					frappe.throw(_("Sales Order {0} does not belong to Customer {1}").format(
-						self.sales_order, self.customer
-					))
 				if so.status == "Completed":
 					frappe.throw(_("Sales Order {0} cannot be selected because its status is Completed").format(
 						self.sales_order
@@ -94,6 +87,15 @@ def make_material_outward(source_name, target_doc=None):
 		target.posting_date = frappe.utils.today()
 		if not target.remarks:
 			target.remarks = source.remarks
+		target.customer_contact_person = source.get("customer_contact_person") or ""
+		target.contact_no = source.get("contact_no") or ""
+		party = source.customer if source.party_type == "Customer" else source.supplier
+		if party and (not target.customer_contact_person or not target.contact_no):
+			details = get_party_contact_details(source.party_type or "Customer", party)
+			if not target.customer_contact_person:
+				target.customer_contact_person = details["contact_person"]
+			if not target.contact_no:
+				target.contact_no = details["contact_no"]
 
 		total_qty = 0.0
 		for item in target.items:
