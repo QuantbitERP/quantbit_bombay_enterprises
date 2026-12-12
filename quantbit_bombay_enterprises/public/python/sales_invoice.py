@@ -66,7 +66,7 @@ def make_material_outward(source_name, target_doc=None):
 				},
 			},
 			"Sales Invoice Item": {
-				"doctype": "Material Inward Item",
+				"doctype": "Material Outword Item",
 				"field_map": {
 					"item_code": "item",
 					"item_name": "item_name",

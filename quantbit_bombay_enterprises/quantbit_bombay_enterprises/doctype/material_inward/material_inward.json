@@ -2,7 +2,7 @@
  "actions": [],
  "allow_rename": 1,
  "autoname": "MAT-INW-.YYYY.-.#####",
- "creation": "2026-09-26 13:00:00.000000",
+ "creation": "2026-09-26 13:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -11,6 +11,10 @@
   "posting_date",
   "party_receipt_no",
   "issue",
+  "custom_workstation",
+  "custom_issue_type",
+  "custom_oem_no",
+  "custom_serial_no",
   "column_break_party",
   "party_type",
   "customer",
@@ -19,12 +23,15 @@
   "supplier_name",
   "sales_order",
   "sale_order_date",
+  "contact_no",
+  "customer_contact_person",
   "items_section",
   "items",
   "totals_section",
   "remarks",
   "column_break_totals",
-  "total_quantity"
+  "total_quantity",
+  "amended_from"
  ],
  "fields": [
   {
@@ -159,14 +166,61 @@
    "in_list_view": 1,
    "label": "Total Quantity",
    "read_only": 1
+  },
+  {
+   "fieldname": "custom_workstation",
+   "fieldtype": "Link",
+   "label": "Workstation",
+   "options": "Workstation"
+  },
+  {
+   "fetch_from": "issue.issue_type",
+   "fieldname": "custom_issue_type",
+   "fieldtype": "Link",
+   "label": "Issue type",
+   "options": "Issue Type"
+  },
+  {
+   "fetch_from": "issue.custom_oem_complaint_number",
+   "fieldname": "custom_oem_no",
+   "fieldtype": "Data",
+   "label": "OME Complaint No"
+  },
+  {
+   "fieldname": "custom_serial_no",
+   "fieldtype": "Data",
+   "label": "Serial No."
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Material Inward",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "issue.custom_contact_no",
+   "fieldname": "contact_no",
+   "fieldtype": "Int",
+   "label": "Contact No."
+  },
+  {
+   "fetch_from": "issue.custom_customer_contact_person",
+   "fieldname": "customer_contact_person",
+   "fieldtype": "Data",
+   "label": "Customer Contact person"
   }
  ],
+ "is_submittable": 1,
  "links": [],
- "modified": "2026-09-29 13:00:00.000000",
+ "modified": "2026-12-09 16:47:27.089076",
  "modified_by": "Administrator",
  "module": "Quantbit Bombay Enterprises",
  "name": "Material Inward",
- "naming_rule": "by_series",
+ "naming_rule": "By script",
  "owner": "Administrator",
  "permissions": [
   {
@@ -195,7 +249,6 @@
   },
   {
    "create": 1,
-   "delete": 0,
    "email": 1,
    "export": 1,
    "print": 1,
