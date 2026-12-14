@@ -208,13 +208,13 @@
   {
    "fetch_from": "against_document.contact_no",
    "fieldname": "contact_no",
-   "fieldtype": "Int",
+   "fieldtype": "Phone",
    "label": "Contact No."
   }
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-09 16:46:07.224516",
+ "modified": "2026-12-14 10:48:26.525595",
  "modified_by": "Administrator",
  "module": "Quantbit Bombay Enterprises",
  "name": "Material Outward",

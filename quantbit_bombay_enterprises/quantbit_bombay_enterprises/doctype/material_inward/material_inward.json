@@ -204,7 +204,7 @@
   {
    "fetch_from": "issue.custom_contact_no",
    "fieldname": "contact_no",
-   "fieldtype": "Int",
+   "fieldtype": "Phone",
    "label": "Contact No."
   },
   {
@@ -216,7 +216,7 @@
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-09 16:47:27.089076",
+ "modified": "2026-12-14 10:47:56.647407",
  "modified_by": "Administrator",
  "module": "Quantbit Bombay Enterprises",
  "name": "Material Inward",
