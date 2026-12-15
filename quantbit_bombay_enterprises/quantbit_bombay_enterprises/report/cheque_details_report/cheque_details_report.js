@@ -54,11 +54,18 @@ frappe.query_reports["Cheque Details Report"] = {
 			// 	};
 			// },
 		},
-		// {
-		// 	fieldname: "mode_of_payment",
-		// 	label: __("Mode of Payment"),
-		// 	fieldtype: "Link",
-		// 	options: "Mode of Payment",
-		// },
+		{
+			fieldname: "bank_account_name",
+			label: __("Bank Account Name"),
+			fieldtype: "Link",
+			options: "Bank Account",
+			get_query: function () {
+				return {
+					filters: {
+						is_company_account: 1,
+					}
+				};
+			},
+		},
 	],
 };

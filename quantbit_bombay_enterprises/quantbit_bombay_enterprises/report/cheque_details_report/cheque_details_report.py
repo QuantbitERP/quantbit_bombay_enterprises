@@ -52,6 +52,9 @@ def get_data(filters):
 
     if filters.get("customer_name"):
         conditions += " AND pe.party = %(customer_name)s"
+
+    if filters.get("bank_account_name"):
+        conditions += " AND pe.bank_account = %(bank_account_name)s"
     
 
     rows = frappe.db.sql(
@@ -91,11 +94,9 @@ def get_data(filters):
 
 def get_slip_header(filters, total):
     """Details of the company bank account (is_company_account = 1) + company info for the slip."""
-    bank_account = (
-        filters.get("bank_account")
-        if filters.get("bank_condition", "Equal To") == "Equal To"
-        else None
-    )
+    bank_account = filters.get("bank_account_name")
+    if not bank_account and filters.get("bank_condition", "Equal To") == "Equal To":
+        bank_account = filters.get("bank_account")
     if not bank_account:
         found = frappe.get_all(
             "Bank Account",
