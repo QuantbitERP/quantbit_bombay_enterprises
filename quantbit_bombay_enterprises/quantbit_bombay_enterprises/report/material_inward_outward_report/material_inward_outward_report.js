@@ -43,6 +43,18 @@ frappe.query_reports["Material Inward Outward Report"] = {
 			label: __("Item"),
 			fieldtype: "Link",
 			options: "Item"
+		},
+		{
+			fieldname: "balance_condition",
+			label: __("Balance Condition"),
+			fieldtype: "Select",
+			options: "<=\n>=",
+			default: "<="
+		},
+		{
+			fieldname: "balance_quantity",
+			label: __("Balance Quantity"),
+			fieldtype: "Float"
 		}
 	]
 };

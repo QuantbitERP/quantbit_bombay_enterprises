@@ -5,6 +5,7 @@ import frappe
 from frappe import _
 from frappe.model.mapper import get_mapped_doc
 from frappe.utils import flt
+from quantbit_bombay_enterprises.public.python.issue import get_party_contact_details
 
 
 def get_dashboard_data(data=None):
@@ -46,6 +47,12 @@ def make_material_outward(source_name, target_doc=None):
 		target.posting_date = frappe.utils.today()
 		target.sales_invoice = source.name
 		target.remarks = _("Created from Sales Invoice {0}").format(source.name)
+		if source.customer:
+			details = get_party_contact_details("Customer", source.customer)
+			if not target.get("customer_contact_person"):
+				target.customer_contact_person = details["contact_person"]
+			if not target.get("contact_no"):
+				target.contact_no = details["contact_no"]
 
 		total_qty = 0.0
 		for item in target.items:
@@ -66,7 +73,7 @@ def make_material_outward(source_name, target_doc=None):
 				},
 			},
 			"Sales Invoice Item": {
-				"doctype": "Material Inward Item",
+				"doctype": "Material Outword Item",
 				"field_map": {
 					"item_code": "item",
 					"item_name": "item_name",

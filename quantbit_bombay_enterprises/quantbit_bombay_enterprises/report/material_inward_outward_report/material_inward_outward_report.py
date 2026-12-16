@@ -15,6 +15,13 @@ def execute(filters=None):
 def get_columns():
 	return [
 		{
+			"label": _("Material Inward"),
+			"fieldname": "material_inward",
+			"fieldtype": "Link",
+			"options": "Material Inward",
+			"width": 160,
+		},
+		{
 			"label": _("Inward Date"),
 			"fieldname": "inward_date",
 			"fieldtype": "Date",
@@ -50,6 +57,13 @@ def get_columns():
 			"fieldname": "inward_quantity",
 			"fieldtype": "Float",
 			"width": 130,
+		},
+		{
+			"label": _("Material Outward"),
+			"fieldname": "material_outward",
+			"fieldtype": "Link",
+			"options": "Material Outward",
+			"width": 160,
 		},
 		{
 			"label": _("Outward date"),
@@ -138,10 +152,19 @@ def get_data(filters):
 				moi.inward_item,
 				moi.item,
 				moi.item_name,
-				moi.quantity as outward_quantity
+				moi.quantity as outward_quantity,
+				moi.idx as item_idx
 			FROM `tabMaterial Outward` mo
-			INNER JOIN `tabMaterial Inward Item` moi
-				ON moi.parent = mo.name AND moi.parenttype = 'Material Outward'
+			INNER JOIN (
+				SELECT name, parent, parenttype, inward_item, item, item_name, quantity, idx
+				FROM `tabMaterial Outword Item`
+				WHERE parenttype = 'Material Outward'
+				UNION ALL
+				SELECT name, parent, parenttype, inward_item, item, item_name, quantity, idx
+				FROM `tabMaterial Inward Item`
+				WHERE parenttype = 'Material Outward'
+			) moi
+				ON moi.parent = mo.name
 			WHERE mo.docstatus < 2
 				AND mo.against_document IN %(inward_names)s
 			ORDER BY mo.posting_date ASC, mo.name ASC, moi.idx ASC
@@ -165,12 +188,14 @@ def get_data(filters):
 
 		if not matched_outwards:
 			data.append({
+				"material_inward": inw.inward_name,
 				"inward_date": inw.inward_date,
 				"party_type": inw.party_type,
 				"party": party,
 				"party_name": party_name,
 				"item_name": item_display,
 				"inward_quantity": flt(inw.inward_quantity),
+				"material_outward": None,
 				"outward_date": None,
 				"outward_quantity": 0.0,
 				"balance_quantity": flt(inw.inward_quantity),
@@ -181,16 +206,26 @@ def get_data(filters):
 				out_qty = flt(out.outward_quantity)
 				running_balance -= out_qty
 				data.append({
+					"material_inward": inw.inward_name,
 					"inward_date": inw.inward_date,
 					"party_type": inw.party_type,
 					"party": party,
 					"party_name": party_name,
 					"item_name": item_display,
 					"inward_quantity": flt(inw.inward_quantity) if i == 0 else 0.0,
+					"material_outward": out.outward_name,
 					"outward_date": out.outward_date,
 					"outward_quantity": out_qty,
 					"balance_quantity": running_balance,
 				})
+
+	if filters.get("balance_quantity") not in (None, ""):
+		target_balance = flt(filters.get("balance_quantity"))
+		balance_condition = filters.get("balance_condition") or "<="
+		if balance_condition == ">=":
+			data = [row for row in data if flt(row.get("balance_quantity")) <= target_balance]
+		else:
+			data = [row for row in data if flt(row.get("balance_quantity")) >= target_balance]
 
 	# Also check standalone outwards if no inward filter is explicitly restricting to inwards
 	if not filters.get("item") and not inward_names:

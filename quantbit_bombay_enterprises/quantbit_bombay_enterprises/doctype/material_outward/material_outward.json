@@ -2,7 +2,7 @@
  "actions": [],
  "allow_rename": 1,
  "autoname": "MAT-OUT-.YYYY.-.#####",
- "creation": "2026-09-26 13:00:00.000000",
+ "creation": "2026-09-26 13:00:00",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -12,18 +12,25 @@
   "against_document",
   "party_receipt_no",
   "sales_invoice",
+  "custom_workstation",
+  "custom_issue_type",
   "column_break_party",
   "party_type",
   "customer",
   "customer_name",
   "supplier",
   "supplier_name",
+  "custom_serial_no",
+  "custom_oem_no",
+  "customer_contact_person",
+  "contact_no",
   "items_section",
   "items",
   "totals_section",
   "remarks",
   "column_break_totals",
-  "total_quantity"
+  "total_quantity",
+  "amended_from"
  ],
  "fields": [
   {
@@ -134,7 +141,7 @@
    "fieldname": "items",
    "fieldtype": "Table",
    "label": "Items",
-   "options": "Material Inward Item",
+   "options": "Material Outword Item",
    "reqd": 1
   },
   {
@@ -156,14 +163,62 @@
    "in_list_view": 1,
    "label": "Total Quantity",
    "read_only": 1
+  },
+  {
+   "fieldname": "custom_serial_no",
+   "fieldtype": "Data",
+   "label": "Serial No."
+  },
+  {
+   "fetch_from": "against_document.custom_oem_no",
+   "fieldname": "custom_oem_no",
+   "fieldtype": "Data",
+   "label": "OME Complaint No"
+  },
+  {
+   "fetch_from": "against_document.custom_workstation",
+   "fieldname": "custom_workstation",
+   "fieldtype": "Link",
+   "label": "Workstation",
+   "options": "Workstation"
+  },
+  {
+   "fetch_from": "against_document.custom_issue_type",
+   "fieldname": "custom_issue_type",
+   "fieldtype": "Link",
+   "label": "Issue type",
+   "options": "Issue Type"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Material Outward",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "against_document.customer_contact_person",
+   "fieldname": "customer_contact_person",
+   "fieldtype": "Data",
+   "label": "Customer Contact person"
+  },
+  {
+   "fetch_from": "against_document.contact_no",
+   "fieldname": "contact_no",
+   "fieldtype": "Phone",
+   "label": "Contact No."
   }
  ],
+ "is_submittable": 1,
  "links": [],
- "modified": "2026-09-29 13:00:00.000000",
+ "modified": "2026-12-14 10:48:26.525595",
  "modified_by": "Administrator",
  "module": "Quantbit Bombay Enterprises",
  "name": "Material Outward",
- "naming_rule": "by_series",
+ "naming_rule": "By script",
  "owner": "Administrator",
  "permissions": [
   {
@@ -192,7 +247,6 @@
   },
   {
    "create": 1,
-   "delete": 0,
    "email": 1,
    "export": 1,
    "print": 1,
